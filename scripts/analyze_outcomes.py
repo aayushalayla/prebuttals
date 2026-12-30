@@ -403,40 +403,6 @@ def build_markdown(
             "",
         ]
     )
-    lines.extend(comparison_table(label_results, pair_count))
-    lines.extend(["", "## Interpretation", ""])
-    lines.extend(describe_family("primary-label", primary_results))
-    lines.extend(describe_family("multi-label", label_results))
-    lines.extend(
-        [
-            "",
-            (
-                "The estimates identify hypotheses for replication, not "
-                "confirmed persuasive strategies."
-            ),
-            "",
-            "## Limitations",
-            "",
-            (
-                "- These are observational associations. They do not show that "
-                "using a challenge type causes persuasion."
-            ),
-            ("- Reddit deltas are an imperfect proxy for genuine perspective change."),
-            (
-                "- The formal dataset currently has one human annotator, so "
-                "inter-annotator reliability has not yet been measured."
-            ),
-            (
-                "- The taxonomy and analysis were not preregistered, so all "
-                "statistical results should be treated as exploratory."
-            ),
-            (
-                "- Rare labels produce imprecise estimates even within the "
-                "matched design."
-            ),
-            "",
-        ]
-    )
 
     return "\n".join(lines)
 
