@@ -34,7 +34,7 @@ The pilot did not establish an association between particular types of objection
 
 ## Research Development
 ### 1. Classification prototype
-I began by manually labeling 100 comments across four argument categories to see whether a model could learn to distinguish among them. Some of the distinctions I was making between arguments were not reflected in the model's predictions. A zero-shot LLM baseline reached 53.3% accuracy. A fine-tuned DistilBERT model reached 26.7% and predicted `practical_consequence` for 13 of 15 test examples. The original evaluation is documented in [the classifier results](docs/results.md). 
+I began by manually labeling 100 comments across four argument categories to see whether a model could learn to distinguish among them. Some of the distinctions I was making between arguments were not reflected in the model's predictions. A zero-shot LLM baseline reached 53.3% accuracy. A fine-tuned DistilBERT model reached 26.7% and predicted `practical_consequence` for 13 of 15 test examples. 
 
 ### 2. Matched-pair pilot
 
@@ -69,7 +69,6 @@ See the [study design](docs/study-design.md), [preemption annotation guide](docs
 | `other_challenge`             | Is another substantive mechanism present?                                    |
 | `no_substantive_challenge`    | Does the reply fail to challenge the stated view?                            |
 
-The complete definitions and boundary cases are documented in the [pilot annotation guide](docs/annotation-guide.md).
 
 ## Reliability and data-quality controls
 
