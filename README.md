@@ -1,6 +1,11 @@
 # Prebuttals in Persuasion
 
-This project explores what makes an argument persuasive, using discussions from Reddit's r/ChangeMyView, a forum where opinions that dissent from the original poster are rewarded with deltas if they succeed in swaying the original poster's view. The project began with an attempt to classify arguments based on how they challenge a viewpoint. I wanted to see whether certain kinds of objections were more effective at changing someone's view. 
+This project explores what makes an argument persuasive, using discussions from Reddit's r/ChangeMyView, a forum where opinions that dissent from the original poster are rewarded with deltas if they succeed in swaying the original poster's view. 
+
+In the first iteration of this project, I used matched pairs of successful and unsuccessful arguments to investigate whether particular forms of objections were associated with opinion change. In the following iteration, I narrowed the scope to examine how commenters engage with objections the original poster anticipated in their argument. 
+
+## Research Motivation 
+The project began with an attempt to classify arguments based on how commenters challenge a viewpoint; I wanted to see whether certain kinds of objections were more effective at changing someone's view. 
 In classifying responses, I found that the original taxonomy distinguished between types of objections without accounting for whether those objections engaged with OP's anticipated reasons for dismissing them. 
 
 For example, if an OP posts: 
@@ -11,59 +16,35 @@ Possible replies may include:
 A: "UBI may discourage people from working because they don't need to work to maintain the necessities of living." 
 B: "Even if people find purpose through working, it doesn't necessitate that they would continue to work in socially necessary jobs that they regard as unpleasant." 
 
-Both replies challenge the practical consequence of UBI; under the first iteration of this project, replies A and B would fall under the same taxonomy. However, in that reply, B is specifically arguing against the anticipated dismissal of OP's view. 
+Both replies challenge the practical consequence of UBI; under the first taxonomy, replies A and B would be classified similarly. However, in that reply, B specifically challenges the OP's preemptive response to the objection. 
 
-This led to a narrower question of whether arguments are more likely to change someone's mind if they engage with the reasoning behind the person's position rather than a broader counterargument. 
-
+This anticipatory defense, a prebuttal, attempts to address an objection before it's raised.
+Are arguments more likely to change someone's mind if they engage with the reasons a person has already given for dismissing an objection rather than just raising the objection? 
 
 
 ## Findings at a glance
 
 | Stage                       | Result                                                                                                           |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Classification prototype    | A zero-shot LLM reached 53.3% accuracy; fine-tuned DistilBERT reached 26.7% and collapsed toward one label.      |
-| Matched-pair pilot          | Across 100 matched discussions, no challenge type remained statistically significant after Holm correction.      |
-| Follow-up feasibility study | Of 50 candidate posts, 43 contained explicit preemptive defenses; those posts contained 88 distinct preemptions. |
+| Classification prototype    | A zero-shot LLM reached 53.3% accuracy while fine-tuned DistilBERT reached 26.7% and collapsed toward one label.      |
+| Matched-pair pilot          | Across 100 matched argument pairs, no challenge type remained statistically significant after Holm correction.      |
+| Follow-up feasibility study | Of 50 candidate posts, 43 contained explicit preemptive defenses; within which were 88 distinct preemptions. |
 
-The pilot does not establish that challenge type is irrelevant. It shows that this sample did not provide reliable evidence for a type-level association with deltas. The follow-up study tests whether responsiveness to the OP’s existing reasoning may be a more useful variable, but its outcome phase has deliberately been deferred.
+The pilot did not establish an association between particular types of objections and opinion change.
 
-## Project arc
-
+## Research Development
 ### 1. Classification prototype
-
-The original version used 100 manually labeled comments and four argument categories.
-
-A zero-shot LLM baseline reached 53.3% accuracy. A fine-tuned DistilBERT model reached 26.7% and predicted `practical_consequence` for 13 of 15 test examples. With only 70 training examples, the model did not learn the intended distinctions.
-
-The original evaluation remains in [the classifier results](docs/results.md). It is retained as project history, not presented as a successful classifier.
+I began by manually labeling 100 comments across four argument categories to see whether a model could learn to distinguish among them. Some of the distinctions I was making between arguments were not reflected in the model's predictions. A zero-shot LLM baseline reached 53.3% accuracy. A fine-tuned DistilBERT model reached 26.7% and predicted `practical_consequence` for 13 of 15 test examples. The original evaluation is documented in [the classifier results](docs/results.md). 
 
 ### 2. Matched-pair pilot
 
-The redesigned pilot used 100 pairs from the Webis-CMV-20 corpus. Each pair contained:
+Because the classifier did not adequately discern under the given taxonomy, I decided to investigate through manual annotation. For the next iteration, I wanted to examine whether certain types of objections were more likely than others to receive deltas. Using a sample of 100 matched pairs from the Webis-CMV-20 corpus, I paired semantically similar arguments that received a delta with those that did not. I wanted to see what distinguished two otherwise similar arguments when only one had changed the OP's view. 
 
-* one root argument associated with a delta;
-* one semantically matched root argument without a delta;
-* the shared viewpoint being challenged.
+For each label, I calculated within-pair prevalence differences and paired bootstrap confidence intervals. I also examined discordant-pair counts and corrected matched odds ratios, using McNemar tests with Holm correction to account for multiple comparisons. None of these associations remained statistically significant. The aggregate results are in results/pilot-analysis.json. 
 
-This produced 200 blinded annotation items. Every argument received all applicable challenge labels and one required `primary_challenge`. Outcomes were stored separately and joined only after annotation was complete.
+### 3. Prebuttals 
+While annotating arguments, I became interested in the difference between raising an objection to someone's position and responding to the reasons that person had already given for dismissing an opposing view. Because under the existing taxonomy, these arguments could be labeled under the same classification, I refined the investigation to understanding the relationship between prebuttals and opinion change. Using a high-recall retrieval pipeline that found 631 submissions, the posts were further refined using deduplication, authorship, temporal, and leakage filters. 
 
-For each label, the analysis reported within-pair prevalence differences, paired bootstrap confidence intervals, discordant-pair counts, corrected matched odds ratios, exact McNemar p-values, and Holm-adjusted p-values. Primary-label and multi-label comparisons were treated as separate families.
-
-No comparison remained statistically significant after correction. The complete estimates and limitations are in the [pilot report](docs/pilot.md), with aggregate results in [`results/pilot-analysis.json`](results/pilot-analysis.json).
-
-![Paired prevalence differences for primary challenge labels](assets/pilot-primary-effects.svg)
-
-*Positive estimates indicate greater prevalence among delta-associated arguments. Intervals are paired bootstrap 95% confidence intervals and are not adjusted for multiple comparisons.*
-
-### 3. Preemption-study feasibility test
-
-The pilot suggested that *what kind* of challenge a reply makes may be less informative than whether it responds to reasoning the OP has already supplied.
-
-The follow-up question is:
-
-> Among r/ChangeMyView posts in which the OP explicitly anticipates an objection, are delta-associated replies more likely than matched non-delta replies to engage that objection rather than ignore or merely acknowledge it?
-
-A high-recall retrieval pipeline identified 631 unique candidate submissions after deduplication and temporal, authorship, and leakage filters. A blinded feasibility pass screened 50 candidates:
 
 | Screening result                   | Posts |
 | ---------------------------------- | ----: |
@@ -71,9 +52,7 @@ A high-recall retrieval pipeline identified 631 unique candidate submissions aft
 | No explicit preemption             |     5 |
 | Excluded discussion-dependent edit |     2 |
 
-The 43 eligible posts contained 88 distinct preemptions. Twenty-nine contained more than one, confirming that the full study requires preemption-level rather than merely post-level annotation.
-
-This feasibility test establishes that the construct can be found and annotated in the corpus. It does **not** test whether engaging a preemption predicts a delta. The full outcome study was deferred rather than presented with inadequate reliability evidence.
+Within 43 eligible posts, there were 88 distinct preemptions. 29 posts contained more than one prebuttal. Before comparing these annotations against delta outcomes, I need to establish whether another annotator would interpret the prebuttals similarly. 
 
 See the [study design](docs/study-design.md), [preemption annotation guide](docs/preemption-annotation-guide.md), and [feasibility report](docs/feasibility.md).
 
@@ -94,27 +73,18 @@ The complete definitions and boundary cases are documented in the [pilot annotat
 
 ## Reliability and data-quality controls
 
-The project includes safeguards added in response to failures found during development:
+A post edited in response to an earlier comment could be mistaken for an instance in which the OP has anticipated an objection. 
+The checks to counter this possibility included: 
+- restricting the sample to one matched pair per submission
+- reading through the comments to account for chronology of edits
+- excluding deleted text and edits from discussions
+- separation between annotations and outcomes
+- including automated tests across Python 3.11 and 3.14
 
-* deterministic identifiers derived from source IDs;
-* separate blinded annotation and private outcome files;
-* validation before every annotation/outcome join;
-* one matched pair per submission;
-* checks for root-comment structure and OP-authored replies;
-* temporal checks for edits made after sampled replies;
-* exclusion of edits that explicitly depend on earlier discussion;
-* filters for deleted text and outcome leakage;
-* required primary labels and multi-label consistency rules;
-* exact paired tests and family-wise multiplicity correction;
-* automated tests across Python 3.11 and 3.14.
-
-The mistakes that motivated these controls are documented in [data quality and failure analysis](docs/data-quality.md).
-
-## Run the project
-
+## Run Project
 ### Requirements
 
-* Python 3.11 or later—CI verifies Python 3.11 and 3.14
+* Python 3.11 or later
 * Git
 
 ```bash
@@ -140,9 +110,9 @@ Regenerate the public pilot figure:
 python3 scripts/plot_pilot_results.py
 ```
 
-## Obtain the research corpus
+## Research Corpus 
 
-Raw data are not committed to this repository. Download the `pairs.jsonl.bz2` file from the [Webis ChangeMyView Corpus 2020](https://doi.org/10.5281/zenodo.3778298):
+ Download the `pairs.jsonl.bz2` file from the [Webis ChangeMyView Corpus 2020](https://doi.org/10.5281/zenodo.3778298):
 
 ```bash
 mkdir -p data/raw
@@ -166,9 +136,6 @@ python3 scripts/annotate.py
 python3 scripts/annotate_preemptions.py --limit 50
 ```
 
-Raw corpus files, human annotations, outcome keys, and model experiments remain private and are excluded by `.gitignore`. The repository publishes code, protocols, tests, aggregate statistics, and generated figures.
-
-Consequently, the pipeline is inspectable and the public figure can be regenerated from aggregate output, but the source-level analysis and private human decisions are not redistributed.
 
 ## Repository structure
 
@@ -202,9 +169,9 @@ Consequently, the pipeline is inspectable and the public figure can be regenerat
 
 ## Limitations
 
-* Delta association is an observational proxy for persuasion, not a causal effect.
-* The pilot contains 100 matched pairs, leaving moderate effects unresolved.
-* The formal annotations currently come from one human annotator; inter-annotator reliability has not been measured.
+* I used deltas as an indicator for persuasion, though this does not always establish what argumentative feature changed someone's mind. 
+* The pilot contains 100 matched pairs. 
+* I conducted the annotations myself, and additional annotations would 
 * The pilot taxonomy and analysis were not preregistered, so its results are exploratory.
 * The Webis-CMV-20 corpus contains discussions posted through September 2017 and may not represent current platform behavior.
 * The follow-up study completed feasibility screening but not reply annotation or outcome analysis.
@@ -212,9 +179,4 @@ Consequently, the pipeline is inspectable and the public figure can be regenerat
 ## Data source and attribution
 
 Prebuttals uses the `pairs.jsonl.bz2` subset of the Webis ChangeMyView Corpus 2020 (Webis-CMV-20), created by Nikolay Kolyada, Khalid Al-Khatib, Michael Völske, Shahbaz Syed, and Benno Stein.
-
-Cite and access the original dataset through [DOI 10.5281/zenodo.3778298](https://doi.org/10.5281/zenodo.3778298).
-
-## License
-
-The project code and original documentation are available under the [MIT License](LICENSE). The license does not apply to Webis-CMV-20 or the underlying Reddit content, which remain governed by their original sources and terms.
+The original dataset is available at [DOI 10.5281/zenodo.3778298](https://doi.org/10.5281/zenodo.3778298)
