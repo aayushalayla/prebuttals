@@ -1,4 +1,4 @@
-# TakeMeter
+# Prebuttals in Persuasion
 
 This project explores what makes an argument persuasive, using discussions from Reddit's r/ChangeMyView, a forum where opinions that dissent from the original poster are rewarded with deltas if they succeed in swaying the original poster's view. The project began with an attempt to classify arguments based on how they challenge a viewpoint. I wanted to see whether certain kinds of objections were more effective at changing someone's view. 
 In classifying responses, I found that the original taxonomy distinguished between types of objections without accounting for whether those objections engaged with OP's anticipated reasons for dismissing them. 
@@ -118,8 +118,8 @@ The mistakes that motivated these controls are documented in [data quality and f
 * Git
 
 ```bash
-git clone https://github.com/aayushalayla/takemeter.git
-cd takemeter
+git clone https://github.com/aayushalayla/prebuttals.git
+cd prebuttals
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -211,7 +211,7 @@ Consequently, the pipeline is inspectable and the public figure can be regenerat
 
 ## Data source and attribution
 
-TakeMeter uses the `pairs.jsonl.bz2` subset of the Webis ChangeMyView Corpus 2020 (Webis-CMV-20), created by Nikolay Kolyada, Khalid Al-Khatib, Michael Völske, Shahbaz Syed, and Benno Stein.
+Prebuttals uses the `pairs.jsonl.bz2` subset of the Webis ChangeMyView Corpus 2020 (Webis-CMV-20), created by Nikolay Kolyada, Khalid Al-Khatib, Michael Völske, Shahbaz Syed, and Benno Stein.
 
 Cite and access the original dataset through [DOI 10.5281/zenodo.3778298](https://doi.org/10.5281/zenodo.3778298).
 
